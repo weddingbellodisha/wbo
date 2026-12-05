@@ -74,7 +74,9 @@
 
     /* ---------- Lightbox ---------- */
     var lb = $('#lb');
-    var tiles = $$('.tile');
+    // Each gallery (portfolio grid, album strip) pages through its own photos
+    var all = $$('.tile, .album__page');
+    var tiles = all;
     var lbImg = $('.lb__img', lb);
     var idx = 0;
     function show(i) {
@@ -88,8 +90,13 @@
         [1, -1].forEach(function (d) { var n = tiles[(idx + d + tiles.length) % tiles.length]; (new Image()).src = n.getAttribute('href'); });
     }
     if (lb && typeof lb.showModal === 'function') {
-        tiles.forEach(function (t, i) {
-            t.addEventListener('click', function (e) { e.preventDefault(); show(i); lb.showModal(); });
+        all.forEach(function (t) {
+            t.addEventListener('click', function (e) {
+                e.preventDefault();
+                tiles = $$('a', t.parentNode);
+                show(tiles.indexOf(t));
+                lb.showModal();
+            });
         });
         $('.lb__close', lb).addEventListener('click', function () { lb.close(); });
         $('.lb__prev', lb).addEventListener('click', function () { show(idx - 1); });
