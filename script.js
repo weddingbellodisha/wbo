@@ -8,6 +8,14 @@
     var $ = function (s, r) { return (r || document).querySelector(s); };
     var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+    // Staff on an Android phone get the app on Google Play; iPhone and computers keep the web login.
+    // "; wv)" is the Android app's own copy of this site, which keeps the web login.
+    if (/Android/i.test(navigator.userAgent) && !/; wv\)/.test(navigator.userAgent)) {
+        $$('a[href$="/login"]').forEach(function (a) {
+            a.href = 'https://play.google.com/store/apps/details?id=in.weddingbellodisha.studio';
+        });
+    }
+
     var yr = $('#yr');
     if (yr) yr.textContent = new Date().getFullYear();
 
