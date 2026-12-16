@@ -4,7 +4,7 @@
 
     var API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
         ? 'http://localhost:3000/api/enquiry'
-        : 'https://weddingbellodisha.vercel.app/api/enquiry';
+        : 'https://weddingbellodisha-1ae9d.web.app/api/enquiry';
     var $ = function (s, r) { return (r || document).querySelector(s); };
     var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
