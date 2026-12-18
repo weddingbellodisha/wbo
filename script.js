@@ -16,6 +16,111 @@
         });
     }
 
+    /* ---------- What the studio changed from its app ---------- */
+    // The page is complete as built. Whatever was saved in the app is laid over
+    // it, from the last visit's copy first so it doesn't jump.
+    var CONTENT = 'https://weddingbellodisha-1ae9d.web.app/api/site';
+    var phone = '7978325313';
+    var spaced = function (p) { return '+91 ' + p.slice(0, 5) + ' ' + p.slice(5); };
+
+    function make(tag, cls, text) {
+        var el = document.createElement(tag);
+        if (cls) el.className = cls;
+        if (text) el.textContent = text;
+        return el;
+    }
+    function photo(img, p) {
+        img.removeAttribute('srcset');
+        img.removeAttribute('sizes');
+        img.src = p.url;
+        if (p.w && p.h) { img.width = p.w; img.height = p.h; }
+    }
+    function gallery(box, cls, photos, alt) {
+        if (!box) return;
+        box.textContent = '';
+        photos.forEach(function (p, i) {
+            var a = make('a', cls);
+            var img = make('img');
+            a.href = p.url;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.alt = alt + ' ' + (i + 1);
+            photo(img, p);
+            a.appendChild(img);
+            box.appendChild(a);
+        });
+    }
+    function newPhone(next) {
+        $$('a[href^="tel:"], a[href*="wa.me/"]').forEach(function (a) {
+            a.href = a.getAttribute('href').replace('91' + phone, '91' + next);
+            var walk = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
+            var node;
+            while ((node = walk.nextNode())) node.nodeValue = node.nodeValue.replace(spaced(phone), spaced(next));
+        });
+        phone = next;
+    }
+    function packages(list) {
+        var section = $('#packages');
+        if (!section) return;
+        var box = $('.packs', section);
+        box.textContent = '';
+        list.forEach(function (p) {
+            var card = make('article', 'pack');
+            card.appendChild(make('h3', '', p.name));
+            var ul = make('ul');
+            String(p.details || '').split('\n').forEach(function (line) {
+                if (line.trim()) ul.appendChild(make('li', '', line.trim()));
+            });
+            card.appendChild(ul);
+            if (p.price) card.appendChild(make('p', 'pack__price', p.price));
+            var go = make('a', 'btn btn--line btn--sm', 'Enquire');
+            go.href = '#book';
+            card.appendChild(go);
+            box.appendChild(card);
+        });
+        section.hidden = !list.length;
+    }
+    function apply(c) {
+        if (c.hero) {
+            var sources = $$('.hero__img source');
+            sources.forEach(function (x) { x.parentNode.removeChild(x); });
+            photo($('.hero__img img'), c.hero);
+        }
+        if (c.about) photo($('.about__img img'), c.about);
+        if (c.gallery) gallery($('.grid-gallery'), 'tile', c.gallery, 'Photograph by WeddingBellOdisha,');
+        if (c.albums) gallery($('.album'), 'album__page', c.albums, 'Album page');
+        (c.services || []).forEach(function (v) {
+            var card = $('.svc[data-key="' + String(v.key).replace(/\W/g, '') + '"]');
+            if (!card) return;
+            $('h3', card).textContent = v.title;
+            $('p', card).textContent = v.text;
+            card.style.display = v.hidden ? 'none' : '';
+        });
+        if (c.packages) packages(c.packages);
+        if (c.words) {
+            var title = $('.hero__title');
+            title.textContent = c.words.headline;
+            title.appendChild(make('br'));
+            title.appendChild(make('em', '', c.words.accent));
+            $('.hero__lead').textContent = c.words.lead;
+            if (/^\d{10}$/.test(c.words.phone)) newPhone(c.words.phone);
+        }
+    }
+    var seen = null;
+    try { seen = localStorage.getItem('wbo-site'); if (seen) apply(JSON.parse(seen)); } catch (e) { /* private mode */ }
+    if (window.fetch) {
+        fetch(CONTENT)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (c) {
+                if (!c) return;
+                var now = JSON.stringify(c);
+                if (now === seen) return;
+                apply(c);
+                try { localStorage.setItem('wbo-site', now); } catch (e) { /* private mode */ }
+            })
+            .catch(function () { /* the page stands as built */ });
+    }
+
     var yr = $('#yr');
     if (yr) yr.textContent = new Date().getFullYear();
 
@@ -83,8 +188,7 @@
     /* ---------- Lightbox ---------- */
     var lb = $('#lb');
     // Each gallery (portfolio grid, album strip) pages through its own photos
-    var all = $$('.tile, .album__page');
-    var tiles = all;
+    var tiles = [];
     var lbImg = $('.lb__img', lb);
     var idx = 0;
     function show(i) {
@@ -98,13 +202,14 @@
         [1, -1].forEach(function (d) { var n = tiles[(idx + d + tiles.length) % tiles.length]; (new Image()).src = n.getAttribute('href'); });
     }
     if (lb && typeof lb.showModal === 'function') {
-        all.forEach(function (t) {
-            t.addEventListener('click', function (e) {
-                e.preventDefault();
-                tiles = $$('a', t.parentNode);
-                show(tiles.indexOf(t));
-                lb.showModal();
-            });
+        // On the document: the studio's photos arrive after the page.
+        document.addEventListener('click', function (e) {
+            var t = e.target.closest && e.target.closest('.tile, .album__page');
+            if (!t) return;
+            e.preventDefault();
+            tiles = $$('a', t.parentNode);
+            show(tiles.indexOf(t));
+            lb.showModal();
         });
         $('.lb__close', lb).addEventListener('click', function () { lb.close(); });
         $('.lb__prev', lb).addEventListener('click', function () { show(idx - 1); });
@@ -169,7 +274,7 @@
     });
 
     function showAlert(msg) {
-        alertBox.innerHTML = msg + ' You can also call or WhatsApp <a href="tel:+917978325313">+91 79783 25313</a>.';
+        alertBox.innerHTML = msg + ' You can also call or WhatsApp <a href="tel:+91' + phone + '">' + spaced(phone) + '</a>.';
         alertBox.hidden = false;
     }
     function success(name) {

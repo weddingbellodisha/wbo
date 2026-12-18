@@ -350,3 +350,12 @@ p { margin: 0 0 1em; }
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     .js .reveal { opacity: 1; transform: none; }
 }
+
+/* Packages from the studio's app */
+.packs { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.pack { display: flex; flex-direction: column; gap: 14px; padding: 28px 24px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--bg-2); }
+.pack h3 { margin: 0; font: 500 28px/1.2 var(--serif); }
+.pack ul { margin: 0; padding: 0; list-style: none; flex: 1; }
+.pack li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.pack__price { margin: 0; color: var(--gold-2); font: 500 26px/1.2 var(--serif); }
+.pack .btn { align-self: flex-start; }
