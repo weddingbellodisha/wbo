@@ -1,18 +1,5 @@
-# WeddingBellOdisha robots.txt
+# weddingbellodisha.in
 User-agent: *
 Allow: /
-Disallow: /admin/
-Disallow: /.git/
 
-# Allow specific crawlers to index your site faster
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-# Specify the sitemap location
 Sitemap: https://www.weddingbellodisha.in/sitemap.xml
-
-# Crawl delay (in seconds) to reduce server load
-Crawl-delay: 1

@@ -81,13 +81,13 @@
         section.hidden = !list.length;
     }
     function apply(c) {
-        if (c.hero) {
+        if (c.hero && $('.hero')) {
             var sources = $$('.hero__img source');
             sources.forEach(function (x) { x.parentNode.removeChild(x); });
             photo($('.hero__img img'), c.hero);
         }
-        if (c.about) photo($('.about__img img'), c.about);
-        if (c.gallery) gallery($('.grid-gallery'), 'tile', c.gallery, 'Photograph by WeddingBellOdisha,');
+        if (c.about && $('.about__img')) photo($('.about__img img'), c.about);
+        if (c.gallery) gallery($('#work .grid-gallery'), 'tile', c.gallery, 'Photograph by WeddingBellOdisha,');
         if (c.albums) gallery($('.album'), 'album__page', c.albums, 'Album page');
         (c.services || []).forEach(function (v) {
             var card = $('.svc[data-key="' + String(v.key).replace(/\W/g, '') + '"]');
@@ -99,10 +99,12 @@
         if (c.packages) packages(c.packages);
         if (c.words) {
             var title = $('.hero__title');
-            title.textContent = c.words.headline;
-            title.appendChild(make('br'));
-            title.appendChild(make('em', '', c.words.accent));
-            $('.hero__lead').textContent = c.words.lead;
+            if (title) {
+                title.textContent = c.words.headline;
+                title.appendChild(make('br'));
+                title.appendChild(make('em', '', c.words.accent));
+                $('.hero__lead').textContent = c.words.lead;
+            }
             if (/^\d{10}$/.test(c.words.phone)) newPhone(c.words.phone);
         }
     }
@@ -126,22 +128,22 @@
 
     /* ---------- Header: solid after the hero, active section link ---------- */
     var nav = $('.nav');
-    var hero = $('.hero');
+    var hero = $('.hero') || $('.page__top');
     var dock = $('.dock');
     var book = $('#book');
-    var heroVisible = true, bookVisible = false;
+    var heroVisible = !!hero, bookVisible = false;
 
     function updateDock() {
         if (dock) dock.classList.toggle('is-on', !heroVisible && !bookVisible && !document.body.classList.contains('menu-open'));
     }
     if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (e) {
+        if (hero) new IntersectionObserver(function (e) {
             heroVisible = e[0].isIntersecting;
             nav.classList.toggle('is-solid', !heroVisible);
             updateDock();
         }, { rootMargin: '-80px 0px 0px 0px' }).observe(hero);
 
-        new IntersectionObserver(function (e) { bookVisible = e[0].isIntersecting; updateDock(); }, { threshold: 0.05 }).observe(book);
+        if (book) new IntersectionObserver(function (e) { bookVisible = e[0].isIntersecting; updateDock(); }, { threshold: 0.05 }).observe(book);
 
         var links = $$('.nav__links a');
         var spy = new IntersectionObserver(function (entries) {
